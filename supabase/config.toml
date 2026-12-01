@@ -1,0 +1,2 @@
+[functions.deliver-with-proof]
+verify_jwt = true

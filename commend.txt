@@ -1,0 +1,77 @@
+AIO Agents - build and update commands (Windows PowerShell)
+==========================================================
+
+Run commands from the project root:
+
+This app is not linked to an Expo/EAS project. It does not include Expo OTA
+updates. If using EAS cloud builds or hosting, create and link a new, separate
+EAS project; do not reuse another app's project ID.
+
+Before building
+---------------
+1. Install the project dependencies:
+   npm ci
+
+2. The app needs these public variables for its mobile/web bundle:
+   EXPO_PUBLIC_SUPABASE_URL
+   EXPO_PUBLIC_SUPABASE_ANON_KEY
+   EXPO_PUBLIC_INTAKE_API_URL
+
+   For local builds, set them in the root .env file. For EAS builds, add the
+   new app's values to its "production" environment after creating the project.
+   EXPO_PUBLIC_ values are visible in
+   the app; never put passwords, service-role keys, Telegram bot tokens, or
+   storage secrets in them.
+
+Android local build (Windows)
+-----------------------------
+Prerequisites: Android Studio, Android SDK, a connected Android phone with
+USB debugging enabled (or a running emulator), and Android SDK environment
+variables/tools available to Gradle.
+
+To sync app.json config/plugins and build/install a local development app:
+  npx expo prebuild --platform android
+  npx expo run:android
+
+This is a development build, not a Play Store production release. The
+prebuild command generates/synchronizes the native Android project from app
+config and plugins; make a backup/review native changes first if android/
+contains hand-written changes.
+
+To make a locally-built release APK for private sideload testing:
+  npx expo prebuild --platform android
+  cd android
+  .\gradlew.bat assembleRelease
+  cd ..
+
+APK output:
+  android\app\build\outputs\apk\release\app-release.apk
+
+IMPORTANT: do not distribute an APK signed with the default debug keystore as
+a production app or use it for Play Store updates. Production releases need a
+private release keystore and secure signing configuration. Do not commit the
+keystore or its passwords. This Windows project cannot run EAS Build's
+--local mode; use EAS cloud Build for a production-signed release, or set up
+proper local signing.
+
+Build/export the PWA
+--------------------
+Create the static web/PWA files in dist:
+  npm run web:build
+
+Deploy to the already-linked Vercel project (requires Vercel CLI login and
+project linking/configuration):
+  npx vercel --prod
+
+Alternatively, if using EAS Hosting after linking a new EAS project:
+  npx eas-cli deploy --prod
+
+PWA deployment is separate from native app builds. Browser location/camera
+permissions require HTTPS. PWA location updates work only while the page is
+open; the browser does not provide the native app's continuous background
+location service.
+
+Where to check
+--------------
+- Native config/plugins: app.json
+- PWA deployment and domain: Vercel project dashboard
